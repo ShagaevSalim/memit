@@ -84,7 +84,7 @@ public class WidgetTest {
         WidgetRefreshWorker.enqueue(context, true);
         View switched = Shadows.shadowOf(AppWidgetManager.getInstance(context)).getViewFor(widgetId);
         assertEquals(View.GONE, switched.findViewById(R.id.widget_image).getVisibility());
-        assertTrue(((TextView) switched.findViewById(R.id.widget_title)).getText().toString().contains("Аня"));
+        assertEquals(View.VISIBLE, switched.findViewById(R.id.widget_empty).getVisibility());
     }
 
     @Test public void empty404ClearsCacheAndSwitchingOwnerNeverUsesOtherInbox() throws Exception {

@@ -45,8 +45,8 @@ public final class WidgetRefreshWorker extends Worker {
 
     public static RemoteViews views(Context context, AppSettings settings, Bitmap image, String status, String empty, boolean loading) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_memit_content);
-        views.setTextViewText(R.id.widget_title, "memit · " + settings.userName());
         views.setTextViewText(R.id.widget_status, status);
+        views.setViewVisibility(R.id.widget_status, loading || image == null || status.startsWith("Не удалось") ? View.VISIBLE : View.GONE);
         views.setTextViewText(R.id.widget_empty, empty);
         views.setViewVisibility(R.id.widget_image, image != null ? View.VISIBLE : View.GONE);
         views.setViewVisibility(R.id.widget_empty, image != null ? View.GONE : View.VISIBLE);
@@ -56,7 +56,7 @@ public final class WidgetRefreshWorker extends Worker {
         Intent refresh = new Intent(context, MemitWidget.class).setAction(MemitWidget.ACTION_REFRESH);
         PendingIntent retry = PendingIntent.getBroadcast(context, 11, refresh, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         views.setOnClickPendingIntent(R.id.widget_refresh, settings.configured ? retry : open);
-        views.setOnClickPendingIntent(R.id.widget_open, open);
+        views.setOnClickPendingIntent(R.id.widget_image, open);
         views.setOnClickPendingIntent(R.id.widget_empty, open);
         return views;
     }

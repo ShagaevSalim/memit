@@ -66,16 +66,21 @@ public class DesignPreviewTest {
         ((TextView) compact.findViewById(R.id.recipient)).setText("Максим → Аня · отправить другу");
         render(compact, 320, 640, "camera-compact-large-font");
         AppSettings settings = new AppSettings(2, "http://10.0.2.2:8080/", true);
-        for (int[] size : new int[][]{{220,280}, {300,400}, {460,280}}) {
+        for (int[] size : new int[][]{{160,160}, {200,200}, {240,240}}) {
             View widget = WidgetRefreshWorker.views(normal, settings, meme, "Для «Максим» · мем #12", "", false).apply(normal, new FrameLayout(normal));
             render(widget, size[0], size[1], "widget-" + size[0] + "x" + size[1]);
             assertEquals(ImageView.ScaleType.FIT_CENTER, ((ImageView) widget.findViewById(R.id.widget_image)).getScaleType());
-            assertTrue(widget.findViewById(R.id.widget_refresh).getBottom() <= size[1]);
+            View refresh=widget.findViewById(R.id.widget_refresh), image=widget.findViewById(R.id.widget_image);
+            assertTrue(refresh.getBottom() <= size[1]);
+            assertEquals(size[0]/2,(refresh.getLeft()+refresh.getRight())/2);
+            assertTrue(image.getBottom()+((View)image.getParent()).getTop() <= refresh.getTop());
         }
         View empty = WidgetRefreshWorker.views(normal, settings, null, "Попросите друга отправить фото", "Пока нет мемов", false).apply(normal, new FrameLayout(normal));
-        render(empty, 240, 280, "widget-empty");
+        render(empty, 200, 200, "widget-empty");
         View offline = WidgetRefreshWorker.views(normal, settings, meme, "Не удалось обновить · сохранённый мем", "", false).apply(normal, new FrameLayout(normal));
-        render(offline, 240, 280, "widget-offline");
+        render(offline, 200, 200, "widget-offline");
+        View large=WidgetRefreshWorker.views(largeFont, settings, meme, "Для «Максим» · мем #12", "", false).apply(largeFont,new FrameLayout(largeFont));
+        render(large,160,160,"widget-large-font");
         meme.recycle();
     }
 }
