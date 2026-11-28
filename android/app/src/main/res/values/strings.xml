@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">Memit</string>
     <string name="widget_name">Memit · входящий мем</string>
+    <string name="widget_name_large">Memit · большой 4×4</string>
     <string name="widget_description">Последний мем от друга. Нажмите «Обновить», чтобы получить новый.</string>
     <string name="settings">Настройки</string>
     <string name="photo_description">Ваш снимок перед отправкой</string>

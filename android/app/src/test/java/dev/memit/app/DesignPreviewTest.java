@@ -66,7 +66,7 @@ public class DesignPreviewTest {
         ((TextView) compact.findViewById(R.id.recipient)).setText("Максим → Аня · отправить другу");
         render(compact, 320, 640, "camera-compact-large-font");
         AppSettings settings = new AppSettings(2, "http://10.0.2.2:8080/", true);
-        for (int[] size : new int[][]{{160,160}, {200,200}, {240,240}}) {
+        for (int[] size : new int[][]{{160,160}, {200,200}, {320,320}}) {
             View widget = WidgetRefreshWorker.views(normal, settings, meme, "Для «Максим» · мем #12", "", false).apply(normal, new FrameLayout(normal));
             render(widget, size[0], size[1], "widget-" + size[0] + "x" + size[1]);
             assertEquals(ImageView.ScaleType.CENTER_CROP, ((ImageView) widget.findViewById(R.id.widget_image)).getScaleType());
@@ -76,7 +76,7 @@ public class DesignPreviewTest {
             assertTrue(refresh.getLeft() > size[0]/2);
             assertEquals(size[1],image.getBottom());
             assertTrue(smiley.getTop() < size[1]/3 && smiley.getLeft() > size[0]/2);
-            assertEquals("*",((TextView)refresh).getText().toString());
+            assertNotNull(((ImageView)refresh).getDrawable());
         }
         View empty = WidgetRefreshWorker.views(normal, settings, null, "Попросите друга отправить фото", "Пока нет мемов", false).apply(normal, new FrameLayout(normal));
         render(empty, 200, 200, "widget-empty");

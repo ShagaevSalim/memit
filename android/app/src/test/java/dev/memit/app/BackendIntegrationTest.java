@@ -39,10 +39,9 @@ public class BackendIntegrationTest {
             JSONObject session=new ApiClient(new AppSettings(0,address,true)).account("auth/register",body);
             accounts[i]=new AppSettings(session.getInt("id"),address,true,session.getString("token"),session.getString("displayName"),0,"");
         }
-        for(int i=0;i<2;i++){
-            JSONObject friend=new ApiClient(accounts[i]).account("friends",new JSONObject().put("username","e2e"+suffix+(1-i)));
-            accounts[i]=new AppSettings(accounts[i].userId,address,true,accounts[i].token,accounts[i].name,friend.getInt("id"),friend.getString("displayName"));
-        }
+        JSONObject invitation=new ApiClient(accounts[0]).account("friends",new JSONObject().put("username","e2e"+suffix+1));
+        new ApiClient(accounts[1]).account("friends/requests/"+invitation.getLong("id")+"/accept",new JSONObject());
+        for(int i=0;i<2;i++)accounts[i]=new AppSettings(accounts[i].userId,address,true,accounts[i].token,accounts[i].name,accounts[1-i].userId,accounts[1-i].name);
         for (int sender = 0;sender<2;sender++) {
             ApiClient send = new ApiClient(accounts[sender]); send.health();
             ApiClient.Photo uploaded = send.uploadComposed(composed,overlay,true);

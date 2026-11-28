@@ -13,6 +13,17 @@ import java.io.ByteArrayOutputStream;
 @SpringBootTest(properties={"spring.datasource.url=jdbc:h2:mem:test","spring.jpa.hibernate.ddl-auto=create-drop"}) @AutoConfigureMockMvc
 class ApiTest {
  @Autowired MockMvc mvc; @Autowired PhotoRepository photos; @Autowired ImageService images;@Autowired AccountService accounts;@Autowired FriendRepository friends;
+ @Test void recipientCanDeclineButSenderCannotAccept() throws Exception {
+  DemoUser sender=accounts.register("requestsender","Sender","password123"),recipient=accounts.register("requesttarget","Target","password123");
+  String senderToken=accounts.login(sender),recipientToken=accounts.login(recipient);
+  String json=mvc.perform(post("/api/friends").header("Authorization","Bearer "+senderToken).contentType("application/json").content("{\"username\":\"requesttarget\"}")) .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+  long id=new com.fasterxml.jackson.databind.ObjectMapper().readTree(json).get("id").asLong();
+  org.junit.jupiter.api.Assertions.assertFalse(friends.acceptedBetween(sender.id,recipient.id));
+  mvc.perform(post("/api/friends/requests/"+id+"/accept").header("Authorization","Bearer "+senderToken)).andExpect(status().isForbidden());
+  mvc.perform(post("/api/friends/requests/"+id+"/decline").header("Authorization","Bearer "+recipientToken)).andExpect(status().isOk());
+  mvc.perform(get("/api/friends/requests").header("Authorization","Bearer "+senderToken)).andExpect(jsonPath("$.outgoing.length()").value(0));
+  mvc.perform(post("/api/friends/requests/"+id+"/accept").header("Authorization","Bearer "+recipientToken)).andExpect(status().isNotFound());
+ }
  @Test void composedJpegIsStoredByteForByte() throws Exception {
   DemoUser sender=accounts.register("composedsender","Sender","password123"),recipient=accounts.register("composedrecipient","Recipient","password123");
   String token=accounts.login(sender);friends.save(new Friendship(sender.id,recipient.id));
@@ -28,7 +39,13 @@ class ApiTest {
   String a=mvc.perform(post("/api/auth/register").contentType("application/json").content("{\"username\":\"anya\",\"displayName\":\"Аня\",\"password\":\"password123\"}")) .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
   String b=mvc.perform(post("/api/auth/register").contentType("application/json").content("{\"username\":\"maxim\",\"displayName\":\"Максим\",\"password\":\"password123\"}")) .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
   var mapper=new com.fasterxml.jackson.databind.ObjectMapper();String token=mapper.readTree(a).get("token").asText();String recipient=mapper.readTree(b).get("id").asText();String sender=mapper.readTree(a).get("id").asText();String otherToken=mapper.readTree(b).get("token").asText();
-  mvc.perform(post("/api/friends").header("Authorization","Bearer "+token).contentType("application/json").content("{\"username\":\"maxim\"}")) .andExpect(status().isOk());
+  String invitation=mvc.perform(post("/api/friends").header("Authorization","Bearer "+token).contentType("application/json").content("{\"username\":\"maxim\"}")) .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+  String requestId=mapper.readTree(invitation).get("id").asText();
+  mvc.perform(get("/api/friends").header("Authorization","Bearer "+token)).andExpect(jsonPath("$.length()").value(0));
+  mvc.perform(get("/api/friends/requests").header("Authorization","Bearer "+otherToken)).andExpect(jsonPath("$.incoming[0].id").value(Long.valueOf(requestId)));
+  mvc.perform(post("/api/friends/requests/"+requestId+"/accept").header("Authorization","Bearer "+otherToken)).andExpect(status().isOk());
+  mvc.perform(get("/api/friends").header("Authorization","Bearer "+token)).andExpect(jsonPath("$[0].username").value("maxim"));
+  mvc.perform(get("/api/friends").header("Authorization","Bearer "+otherToken)).andExpect(jsonPath("$[0].username").value("anya"));
   mvc.perform(post("/api/reward/claim").header("Authorization","Bearer "+token)).andExpect(status().isOk()).andExpect(jsonPath("$.item").value("STARTER_FRAME"));
   mvc.perform(post("/api/reward/claim").header("Authorization","Bearer "+token)).andExpect(status().isConflict());
   Long last=null;

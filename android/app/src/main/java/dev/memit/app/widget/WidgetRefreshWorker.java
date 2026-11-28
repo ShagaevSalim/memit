@@ -24,7 +24,7 @@ public final class WidgetRefreshWorker extends Worker {
 
     public static void enqueue(Context context, boolean settingsChanged) {
         Context app = context.getApplicationContext();
-        int[] ids = AppWidgetManager.getInstance(app).getAppWidgetIds(new ComponentName(app, MemitWidget.class));
+        int[] ids = MemitWidget.allIds(app);
         if (ids.length == 0) return;
         if (settingsChanged) {
             // Clear the previous inbox immediately, even if Android delays starting the new worker.
@@ -54,7 +54,6 @@ public final class WidgetRefreshWorker extends Worker {
         views.setViewVisibility(R.id.widget_shade, image != null ? View.VISIBLE : View.GONE);
         views.setViewVisibility(R.id.widget_smiley, image != null ? View.VISIBLE : View.GONE);
         if (image != null) views.setImageViewBitmap(R.id.widget_image, image);
-        views.setTextViewText(R.id.widget_refresh, "*");
         PendingIntent open = PendingIntent.getActivity(context, 10, new Intent(context, MainActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Intent refresh = new Intent(context, MemitWidget.class).setAction(MemitWidget.ACTION_REFRESH);
         PendingIntent retry = PendingIntent.getBroadcast(context, 11, refresh, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);

@@ -8,8 +8,16 @@ import android.os.Bundle;
 import android.graphics.Bitmap;
 import dev.memit.app.AppSettings;
 
-public final class MemitWidget extends AppWidgetProvider {
+public class MemitWidget extends AppWidgetProvider {
     public static final String ACTION_REFRESH = "dev.memit.app.REFRESH_WIDGET";
+    static int[] allIds(Context context) {
+        AppWidgetManager manager=AppWidgetManager.getInstance(context);
+        int[] small=manager.getAppWidgetIds(new android.content.ComponentName(context,MemitWidget.class));
+        int[] large=manager.getAppWidgetIds(new android.content.ComponentName(context,MemitWidgetLarge.class));
+        int[] ids=java.util.Arrays.copyOf(small,small.length+large.length);
+        System.arraycopy(large,0,ids,small.length,large.length);
+        return ids;
+    }
 
     @Override public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         restoreViews(context, manager, ids);
@@ -60,6 +68,6 @@ public final class MemitWidget extends AppWidgetProvider {
     }
 
     @Override public void onDisabled(Context context) {
-        context.getSystemService(android.app.job.JobScheduler.class).cancel(WidgetRefreshService.JOB_ID);
+        if(allIds(context).length==0)context.getSystemService(android.app.job.JobScheduler.class).cancel(WidgetRefreshService.JOB_ID);
     }
 }

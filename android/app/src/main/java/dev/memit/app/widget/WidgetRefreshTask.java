@@ -63,7 +63,7 @@ final class WidgetRefreshTask {
     private void render(AppSettings settings, Bitmap image, String status, String empty, boolean loading) {
         if (!active(settings)) return;
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
-        int[] ids = manager.getAppWidgetIds(new ComponentName(context, MemitWidget.class));
+        int[] ids = MemitWidget.allIds(context);
         RemoteViews views = WidgetRefreshWorker.views(context, settings, image, status, empty, loading);
         // Full updates release the launcher's old bitmap; partial updates can accumulate image memory.
         if (ids.length != 0) manager.updateAppWidget(ids, views);

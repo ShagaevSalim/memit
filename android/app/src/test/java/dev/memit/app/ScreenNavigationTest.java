@@ -84,4 +84,15 @@ public class ScreenNavigationTest {
         assertEquals(ImageView.ScaleType.FIT_CENTER,editorPhoto.getScaleType());
         assertEquals(editorPhoto.getWidth(),editorPhoto.getHeight());
     }
+    @Test public void plusOpensAsBottomSheetOverCurrentPage() throws Exception {
+        MainActivity activity=Robolectric.buildActivity(MainActivity.class).create().get();
+        activity.findViewById(R.id.nav_friends).performClick();
+        java.lang.reflect.Method open=MainActivity.class.getDeclaredMethod("openPlus");open.setAccessible(true);open.invoke(activity);
+        android.app.Dialog sheet=org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        assertNotNull(sheet);assertTrue(sheet.isShowing());
+        assertEquals(android.view.Gravity.BOTTOM,sheet.getWindow().getAttributes().gravity);
+        assertTrue(contains(activity.findViewById(R.id.screen_panel),"Твои близкие"));
+        preview(sheet.getWindow().getDecorView(),"plus-sheet");
+        sheet.dismiss();
+    }
 }

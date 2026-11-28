@@ -9,8 +9,11 @@
 | POST | /api/auth/login | JSON: username, password | 200 аккаунт и token |
 | POST | /api/auth/logout | — | 200 |
 | GET | /api/me | — | 200 профиль |
-| GET | /api/friends | — | 200 список близких |
-| POST | /api/friends | JSON: username | 200 друг |
+| GET | /api/friends | — | 200 подтверждённые близкие, видны обоим |
+| POST | /api/friends | JSON: username | 200 заявка со статусом ожидания |
+| GET | /api/friends/requests | — | 200 входящие и отправленные заявки |
+| POST | /api/friends/requests/{id}/accept | — | 200 близкий добавлен обоим |
+| POST | /api/friends/requests/{id}/decline | — | 200 заявка отклонена |
 | POST | /api/photos | multipart: file (JPEG/PNG), senderId, recipientId; optional overlayText (до 80 символов), filter (ORIGINAL или BLACK_AND_WHITE), visualOverlay (STARTER_FRAME после награды) | 201 метаданные |
 | GET | /api/photos/latest | userId — ID получателя | 200 метаданные |
 | GET | /api/photos | userId, type=all/sent/received | 200 список |
@@ -24,7 +27,7 @@
 {"id":12,"senderId":1,"recipientId":2,"overlayText":"Я В ШОКЕ","filter":"BLACK_AND_WHITE","imageUrl":"/api/photos/12/image","createdAt":"2026-10-28T12:30:00Z"}
 ```
 
-Логин: 3–24 латинских буквы, цифры или `_`; пароль: 8–128 символов. Отправлять фото можно только выбранному близкому. Бесплатный лимит — 5 друзей; демоверсия Plus снимает лимит. Фильтр: ORIGINAL либо BLACK_AND_WHITE. Время UTC. URL относительный — добавляйте базовый адрес сервера.
+Логин: 3–24 латинских буквы, цифры или `_`; пароль: 8–128 символов. Отправлять фото можно только подтверждённому близкому; приглашённый пользователь принимает или отклоняет заявку. Бесплатный лимит — 5 подтверждённых друзей; демоверсия Plus снимает лимит. Фильтр: ORIGINAL либо BLACK_AND_WHITE. Время UTC. URL относительный — добавляйте базовый адрес сервера.
 
 Android 0.3.0 отправляет уже готовый JPEG с заголовком `X-Memit-Precomposed: 1`. Сервер проверяет JPEG и сохраняет его байты без повторного фильтра или оверлея. Прежние клиенты без заголовка продолжают получать серверное оформление. Путь и multipart-поля загрузки не менялись.
 

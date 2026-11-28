@@ -39,6 +39,16 @@ public class WidgetTest {
     }
     private void refresh() { TestWorkerBuilder.from(context, WidgetRefreshWorker.class, executor).build().doWork(); }
 
+    @Test public void largeWidgetReceivesTheSameUpdates() throws Exception {
+        AppWidgetManager manager=AppWidgetManager.getInstance(context);
+        int largeId=Shadows.shadowOf(manager).createWidget(MemitWidgetLarge.class,R.layout.widget_memit);
+        new WidgetCache(context,settings).save(42,jpeg());
+        new MemitWidgetLarge().onUpdate(context,manager,new int[]{largeId});
+        assertEquals(View.VISIBLE,Shadows.shadowOf(manager).getViewFor(largeId).findViewById(R.id.widget_image).getVisibility());
+        WidgetRefreshWorker.enqueue(context,true);
+        assertEquals(View.GONE,Shadows.shadowOf(manager).getViewFor(largeId).findViewById(R.id.widget_image).getVisibility());
+    }
+
     @Test public void repeatedProviderUpdatesDoNotRestartCompletedOrCancelledWork() throws Exception {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         int id = Shadows.shadowOf(manager).createWidget(MemitWidget.class, R.layout.widget_memit);
@@ -78,7 +88,7 @@ public class WidgetTest {
         View widget = Shadows.shadowOf(AppWidgetManager.getInstance(context)).getViewFor(widgetId);
         assertEquals(View.VISIBLE, widget.findViewById(R.id.widget_image).getVisibility());
         assertTrue(((TextView) widget.findViewById(R.id.widget_status)).getText().toString().contains("сохранённый мем"));
-        assertEquals("*", ((TextView) widget.findViewById(R.id.widget_refresh)).getText().toString());
+        assertNotNull(((ImageView) widget.findViewById(R.id.widget_refresh)).getDrawable());
         assertNotNull(cache.bitmap());
         new AppSettings(1, settings.baseUrl.toString(), true).save(context);
         WidgetRefreshWorker.enqueue(context, true);
