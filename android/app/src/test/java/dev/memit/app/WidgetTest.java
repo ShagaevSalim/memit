@@ -54,7 +54,7 @@ public class WidgetTest {
         assertNull(scheduler.getPendingJob(WidgetRefreshService.JOB_ID));
         View restored = Shadows.shadowOf(manager).getViewFor(id);
         assertEquals(View.VISIBLE, restored.findViewById(R.id.widget_image).getVisibility());
-        assertTrue(((TextView) restored.findViewById(R.id.widget_status)).getText().toString().contains("42"));
+        assertEquals("memit",((TextView) restored.findViewById(R.id.widget_status)).getText().toString());
         assertTrue(restored.findViewById(R.id.widget_refresh).performClick());
         assertTrue(Shadows.shadowOf((android.app.Application) context).getBroadcastIntents().stream()
                 .anyMatch(intent -> MemitWidget.ACTION_REFRESH.equals(intent.getAction())));
@@ -78,7 +78,7 @@ public class WidgetTest {
         View widget = Shadows.shadowOf(AppWidgetManager.getInstance(context)).getViewFor(widgetId);
         assertEquals(View.VISIBLE, widget.findViewById(R.id.widget_image).getVisibility());
         assertTrue(((TextView) widget.findViewById(R.id.widget_status)).getText().toString().contains("сохранённый мем"));
-        assertEquals("Обновить", ((TextView) widget.findViewById(R.id.widget_refresh)).getText().toString());
+        assertEquals("*", ((TextView) widget.findViewById(R.id.widget_refresh)).getText().toString());
         assertNotNull(cache.bitmap());
         new AppSettings(1, settings.baseUrl.toString(), true).save(context);
         WidgetRefreshWorker.enqueue(context, true);

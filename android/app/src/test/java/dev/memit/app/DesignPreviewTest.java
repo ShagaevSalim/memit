@@ -69,11 +69,14 @@ public class DesignPreviewTest {
         for (int[] size : new int[][]{{160,160}, {200,200}, {240,240}}) {
             View widget = WidgetRefreshWorker.views(normal, settings, meme, "Для «Максим» · мем #12", "", false).apply(normal, new FrameLayout(normal));
             render(widget, size[0], size[1], "widget-" + size[0] + "x" + size[1]);
-            assertEquals(ImageView.ScaleType.FIT_CENTER, ((ImageView) widget.findViewById(R.id.widget_image)).getScaleType());
-            View refresh=widget.findViewById(R.id.widget_refresh), image=widget.findViewById(R.id.widget_image);
+            assertEquals(ImageView.ScaleType.CENTER_CROP, ((ImageView) widget.findViewById(R.id.widget_image)).getScaleType());
+            View refresh=widget.findViewById(R.id.widget_refresh), image=widget.findViewById(R.id.widget_image),smiley=widget.findViewById(R.id.widget_smiley);
             assertTrue(refresh.getBottom() <= size[1]);
-            assertEquals(size[0]/2,(refresh.getLeft()+refresh.getRight())/2);
-            assertTrue(image.getBottom()+((View)image.getParent()).getTop() <= refresh.getTop());
+            assertTrue(refresh.getRight() <= size[0]);
+            assertTrue(refresh.getLeft() > size[0]/2);
+            assertEquals(size[1],image.getBottom());
+            assertTrue(smiley.getTop() < size[1]/3 && smiley.getLeft() > size[0]/2);
+            assertEquals("*",((TextView)refresh).getText().toString());
         }
         View empty = WidgetRefreshWorker.views(normal, settings, null, "Попросите друга отправить фото", "Пока нет мемов", false).apply(normal, new FrameLayout(normal));
         render(empty, 200, 200, "widget-empty");
