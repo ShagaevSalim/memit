@@ -1,8 +1,8 @@
 <resources>
-    <color name="cream">#FAF7F0</color>
-    <color name="ink">#30294F</color>
+    <color name="cream">#FFF8EF</color>
+    <color name="ink">#282520</color>
     <color name="purple">#514382</color>
-    <color name="muted">#736C86</color>
-    <color name="yellow">#FFC434</color>
-    <color name="lavender">#EAE4F5</color>
+    <color name="muted">#80786F</color>
+    <color name="yellow">#FFC13D</color>
+    <color name="lavender">#E9DFF8</color>
 </resources>

@@ -26,6 +26,21 @@ public class ImageService {
   else org.slf4j.LoggerFactory.getLogger(getClass()).warn("Impact missing: using bold SansSerif. Place licensed font at fonts/Impact.ttf");
  }
  public void process(MultipartFile file,Photo photo) throws IOException {
+  process(file,photo,null,null,null);
+ }
+ public void storeComposed(MultipartFile file,Photo photo,String overlayText,String filter) throws IOException {
+  if(file.isEmpty()||file.getSize()>10*1024*1024)throw bad("Требуется JPEG размером до 10 МБ");
+  if(filter!=null&&!filter.equals("ORIGINAL")&&!filter.equals("BLACK_AND_WHITE"))throw bad("Неизвестный фильтр");
+  try(ImageInputStream input=ImageIO.createImageInputStream(file.getInputStream())){
+   var readers=ImageIO.getImageReaders(input);if(!readers.hasNext())throw bad("Файл не является JPEG");
+   ImageReader reader=readers.next();try{reader.setInput(input);if(!reader.getFormatName().equalsIgnoreCase("JPEG"))throw bad("Требуется JPEG");int w=reader.getWidth(0),h=reader.getHeight(0);if(w<32||h<32||(long)w*h>20000000)throw bad("Размер изображения: минимум 32×32, максимум 20 мегапикселей");reader.read(0);}finally{reader.dispose();}
+  }catch(ResponseStatusException e){throw e;}catch(Exception e){throw bad("Не удалось прочитать JPEG");}
+  photo.overlayText=overlayText;photo.filter=filter==null?"ORIGINAL":filter;photo.imagePath=UUID.randomUUID()+".jpg";
+  Path target=root.resolve(photo.imagePath);try(InputStream source=file.getInputStream()){Files.copy(source,target);}catch(IOException e){Files.deleteIfExists(target);throw e;}
+ }
+ public void process(MultipartFile file,Photo photo,String requestedText,String requestedFilter,String visualOverlay) throws IOException {
+  if(requestedText!=null&&(requestedText.length()>80||requestedText.isBlank()))throw bad("Надпись должна содержать от 1 до 80 символов");
+  if(requestedFilter!=null&&!requestedFilter.equals("ORIGINAL")&&!requestedFilter.equals("BLACK_AND_WHITE"))throw bad("Неизвестный фильтр");
   if(file.isEmpty() || file.getSize()>10*1024*1024) throw bad("Требуется JPEG или PNG размером до 10 МБ");
   BufferedImage source;
   try(ImageInputStream input=ImageIO.createImageInputStream(file.getInputStream())) {
@@ -35,7 +50,7 @@ public class ImageService {
     int w=reader.getWidth(0),h=reader.getHeight(0); if(w<32||h<32||(long)w*h>20000000) throw bad("Размер изображения: минимум 32×32, максимум 20 мегапикселей"); source=reader.read(0);
    } finally {reader.dispose();}
   } catch(ResponseStatusException e){throw e;} catch(IOException|RuntimeException e){throw bad("Не удалось прочитать изображение");}
-  var random=ThreadLocalRandom.current(); photo.overlayText=TEXTS[random.nextInt(TEXTS.length)]; boolean gray=random.nextBoolean(); photo.filter=gray?"BLACK_AND_WHITE":"ORIGINAL";
+  var random=ThreadLocalRandom.current(); photo.overlayText=requestedText==null?TEXTS[random.nextInt(TEXTS.length)]:requestedText.trim(); boolean gray=requestedFilter==null?random.nextBoolean():requestedFilter.equals("BLACK_AND_WHITE"); photo.filter=gray?"BLACK_AND_WHITE":"ORIGINAL";photo.visualOverlay=visualOverlay;
   int side=Math.min(source.getWidth(),source.getHeight());
   source=source.getSubimage((source.getWidth()-side)/2,(source.getHeight()-side)/2,side,side);
   int w=side,h=side; BufferedImage result=new BufferedImage(w,h,BufferedImage.TYPE_INT_RGB);
@@ -55,6 +70,7 @@ public class ImageService {
    };
    int y=top+g.getFontMetrics().getAscent();
    for(String line:lines){TextLayout layout=new TextLayout(line,g.getFont(),g.getFontRenderContext());Shape shape=layout.getOutline(AffineTransform.getTranslateInstance((w-layout.getAdvance())/2,y));g.setColor(Color.BLACK);g.setStroke(new BasicStroke(Math.max(1,size/12f),BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.draw(shape);g.setColor(Color.WHITE);g.fill(shape);y+=lineHeight;}
+   if("STARTER_FRAME".equals(visualOverlay)){g.setColor(new Color(255,193,61));g.setStroke(new BasicStroke(Math.max(4,w/45f)));g.drawRoundRect(Math.max(2,w/70),Math.max(2,h/70),w-2*Math.max(2,w/70),h-2*Math.max(2,h/70),w/10,h/10);}
   } finally {g.dispose();}
   photo.imagePath=UUID.randomUUID()+".jpg"; Path target=root.resolve(photo.imagePath);
   try {if(!ImageIO.write(result,"JPEG",target.toFile()))throw new IOException("JPEG writer unavailable");} catch(IOException e){Files.deleteIfExists(target);throw e;}

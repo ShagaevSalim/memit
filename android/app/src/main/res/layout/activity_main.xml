@@ -1,15 +1,17 @@
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:fillViewport="true" android:background="@color/cream">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+    android:orientation="vertical" android:background="@color/cream">
+<FrameLayout android:id="@+id/screen_host" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+<ScrollView android:id="@+id/main_scroll" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-            <ImageView android:layout_width="44dp" android:layout_height="44dp" android:src="@drawable/ic_memit" android:importantForAccessibility="no" />
-            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:text="@string/brand" android:textColor="@color/ink" android:textSize="32sp" android:fontFamily="sans-serif-black" />
-            <Button android:id="@+id/settings" style="@style/MemitButton" android:layout_width="wrap_content" android:layout_height="52dp" android:background="@drawable/button_secondary" android:text="@string/settings" android:textSize="13sp" />
+            <ImageView android:layout_width="94dp" android:layout_height="36dp" android:src="@drawable/ic_memit_figma" android:contentDescription="memit" />
+            <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+            <LinearLayout android:id="@+id/settings" android:layout_width="116dp" android:layout_height="48dp" android:background="@drawable/button_primary" android:gravity="center" android:orientation="horizontal"><ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/smiley_figma" android:contentDescription="Награда" /><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="1 день" android:textColor="@color/ink" android:textStyle="bold" android:textSize="14sp" /></LinearLayout>
         </LinearLayout>
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="@string/hero" android:textSize="32sp" android:lineSpacingExtra="0dp" android:fontFamily="sans-serif-black" android:textColor="@color/ink" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/hero" android:textSize="15sp" android:textColor="@color/muted" />
         <TextView android:id="@+id/recipient" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:layout_marginBottom="16dp" android:textSize="15sp" android:textColor="@color/purple" android:fontFamily="sans-serif-medium" />
-        <dev.memit.app.RoundedCameraLayout android:id="@+id/camera_frame" android:layout_width="match_parent" android:layout_height="340dp" android:background="@drawable/camera_background">
+        <dev.memit.app.RoundedCameraLayout android:id="@+id/camera_frame" android:layout_width="match_parent" android:layout_height="420dp" android:background="@drawable/camera_background">
             <androidx.camera.view.PreviewView android:id="@+id/camera" android:layout_width="match_parent" android:layout_height="match_parent" />
             <ImageView android:id="@+id/review" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/photo_description" android:scaleType="fitCenter" android:visibility="gone" />
             <LinearLayout android:id="@+id/camera_gate" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:padding="24dp" android:background="#242035">
@@ -26,6 +28,14 @@
             <Button android:id="@+id/action" style="@style/MemitButton" android:layout_width="0dp" android:layout_weight="1" android:layout_height="56dp" android:text="@string/capture" android:enabled="false" />
         </LinearLayout>
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="@string/flow_hint" android:gravity="center" android:textSize="12sp" android:textColor="@color/muted" />
-        <Button android:id="@+id/add_widget" style="@style/MemitButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@drawable/button_secondary" android:text="@string/add_widget" android:textSize="14sp" />
     </LinearLayout>
 </ScrollView>
+<FrameLayout android:id="@+id/screen_panel" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" android:background="@color/cream" />
+</FrameLayout>
+<LinearLayout android:id="@+id/nav_bar" android:layout_width="match_parent" android:layout_height="72dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="20dp" android:paddingEnd="20dp">
+    <LinearLayout android:id="@+id/nav_camera" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center"><ImageView android:layout_width="52dp" android:layout_height="30dp" android:paddingStart="15dp" android:paddingEnd="15dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:src="@drawable/ic_camera_figma" android:contentDescription="Камера" /><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Камера" android:textSize="11sp" android:textColor="@color/ink" /></LinearLayout>
+    <LinearLayout android:id="@+id/nav_gallery" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center"><ImageView android:layout_width="52dp" android:layout_height="30dp" android:paddingStart="15dp" android:paddingEnd="15dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:src="@drawable/ic_photos_figma" android:contentDescription="Галерея" /><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Галерея" android:textSize="11sp" android:textColor="@color/ink" /></LinearLayout>
+    <LinearLayout android:id="@+id/nav_friends" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center"><ImageView android:layout_width="52dp" android:layout_height="30dp" android:paddingStart="15dp" android:paddingEnd="15dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:src="@drawable/ic_friends_figma" android:contentDescription="Близкие" /><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Близкие" android:textSize="11sp" android:textColor="@color/ink" /></LinearLayout>
+    <LinearLayout android:id="@+id/nav_settings" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center"><ImageView android:layout_width="52dp" android:layout_height="30dp" android:paddingStart="15dp" android:paddingEnd="15dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:src="@drawable/ic_settings_figma" android:contentDescription="Настройки" /><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Настройки" android:textSize="11sp" android:textColor="@color/ink" /></LinearLayout>
+</LinearLayout>
+</LinearLayout>

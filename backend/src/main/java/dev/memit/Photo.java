@@ -5,6 +5,6 @@ import java.time.Instant;
 public class Photo {
  @Id @GeneratedValue(strategy=GenerationType.IDENTITY) public Long id;
  public Long senderId,recipientId;
- public String overlayText,filter,imagePath;
+ public String overlayText,filter,visualOverlay,imagePath;
  public Instant createdAt;
 }

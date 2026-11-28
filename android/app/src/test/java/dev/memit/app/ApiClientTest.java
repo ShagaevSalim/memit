@@ -50,6 +50,14 @@ public class ApiClientTest {
         try { new ApiClient(settings(1)).latest(); fail(); }
         catch (ApiClient.ApiException e) { assertEquals(500, e.status); assertEquals("Ошибка хранения", e.getMessage()); }
     }
+    @Test public void authenticatedLatestUsesBearerToken() throws Exception {
+        AppSettings account=new AppSettings(1000,server.url("/").toString(),true,"session-token","Кирилл",1001,"Друг");
+        server.enqueue(new MockResponse().setBody("{\"id\":3,\"imageUrl\":\"/api/photos/3/image\"}"));
+        assertEquals(3,new ApiClient(account).latest().id);
+        RecordedRequest request=server.takeRequest(3,TimeUnit.SECONDS);
+        assertEquals("Bearer session-token",request.getHeader("Authorization"));
+        assertEquals("/api/photos/latest?userId=1000",request.getPath());
+    }
 
     @Test public void rejectsInvalidMetadataAndCrossOriginImage() throws Exception {
         server.enqueue(new MockResponse().setBody("{\"id\":1,\"imageUrl\":\"https://other.example/photo.jpg\"}"));

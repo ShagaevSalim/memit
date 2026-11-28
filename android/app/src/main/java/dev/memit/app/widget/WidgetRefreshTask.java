@@ -17,8 +17,8 @@ final class WidgetRefreshTask {
     }
     public void run() {
         AppSettings settings = AppSettings.load(context);
-        if (!settings.configured) {
-            render(settings, null, "Выберите пользователя и сервер", "Откройте Memit\nи настройте подключение", false);
+        if (!settings.configured || settings.token.isEmpty() && settings.userId == 0) {
+            render(settings, null, "Войдите в Memit", "Откройте приложение\nи войдите в аккаунт", false);
             return;
         }
         WidgetCache cache = null;

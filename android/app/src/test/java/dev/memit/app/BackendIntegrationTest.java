@@ -4,6 +4,7 @@ import android.graphics.*;
 import androidx.exifinterface.media.ExifInterface;
 import androidx.test.core.app.ApplicationProvider;
 import java.io.*;
+import org.json.JSONObject;
 import org.junit.*;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -27,16 +28,32 @@ public class BackendIntegrationTest {
         ExifInterface exif = new ExifInterface(input);
         exif.setAttribute(ExifInterface.TAG_ORIENTATION, "6"); exif.saveAttributes();
         PhotoNormalizer.normalize(input, normalized);
-        for (int sender : new int[]{1, 2}) {
-            ApiClient send = new ApiClient(new AppSettings(sender, address, true)); send.health();
-            ApiClient.Photo uploaded = send.upload(normalized);
-            ApiClient receive = new ApiClient(new AppSettings(sender == 1 ? 2 : 1, address, true));
+        File composed=File.createTempFile("integration-composed",".jpg",directory);
+        OverlayGenerator.Overlay overlay=new OverlayGenerator.Overlay(OverlayGenerator.Type.TEXT_AND_EMOJI,"приемлемо","🔥",2);
+        PhotoComposer.compose(ApplicationProvider.getApplicationContext(),normalized,composed,overlay,true);
+        String suffix=Long.toString(System.nanoTime(),36);
+        AppSettings[] accounts=new AppSettings[2];
+        for(int i=0;i<2;i++){
+            String username="e2e"+suffix+i;
+            JSONObject body=new JSONObject().put("username",username).put("displayName","Тестер "+i).put("password","test-password-123");
+            JSONObject session=new ApiClient(new AppSettings(0,address,true)).account("auth/register",body);
+            accounts[i]=new AppSettings(session.getInt("id"),address,true,session.getString("token"),session.getString("displayName"),0,"");
+        }
+        for(int i=0;i<2;i++){
+            JSONObject friend=new ApiClient(accounts[i]).account("friends",new JSONObject().put("username","e2e"+suffix+(1-i)));
+            accounts[i]=new AppSettings(accounts[i].userId,address,true,accounts[i].token,accounts[i].name,friend.getInt("id"),friend.getString("displayName"));
+        }
+        for (int sender = 0;sender<2;sender++) {
+            ApiClient send = new ApiClient(accounts[sender]); send.health();
+            ApiClient.Photo uploaded = send.uploadComposed(composed,overlay,true);
+            ApiClient receive = new ApiClient(accounts[1-sender]);
             ApiClient.Photo incoming = receive.latest(); assertEquals(uploaded.id, incoming.id);
             byte[] bytes = receive.download(incoming);
+            assertArrayEquals(java.nio.file.Files.readAllBytes(composed.toPath()),bytes);
             Bitmap meme = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
             assertEquals(400, meme.getWidth()); assertEquals(400, meme.getHeight()); meme.recycle();
             assertArrayEquals(bytes, receive.download(incoming));
         }
-        input.delete(); normalized.delete();
+        input.delete(); normalized.delete();composed.delete();
     }
 }

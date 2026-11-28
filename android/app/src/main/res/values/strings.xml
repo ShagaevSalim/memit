@@ -6,7 +6,7 @@
     <string name="photo_description">Ваш снимок перед отправкой</string>
     <string name="meme_description">Последний входящий мем целиком</string>
     <string name="brand">memit</string>
-    <string name="hero">Твой кадр.\nЕго новый мем.</string>
+    <string name="hero">Один кадр — и вы рядом</string>
     <string name="camera_intro">Здесь начинается мем</string>
     <string name="permission_explanation">Разреши камеру, чтобы поделиться моментом с другом.</string>
     <string name="allow_camera">Разрешить камеру</string>
@@ -14,7 +14,7 @@
     <string name="ready_hint">Лови момент. Мем мы сделаем сами.</string>
     <string name="retake">Переснять</string>
     <string name="capture">Сделать снимок</string>
-    <string name="flow_hint">Фото → немного магии → улыбка друга</string>
+    <string name="flow_hint">Сними свой момент. Дальше — фильтры, шрифты и близкие.</string>
     <string name="add_widget">Добавить виджет с мемами</string>
     <string name="open_app">Открыть Memit</string>
     <string name="widget_open">Фото ↗</string>

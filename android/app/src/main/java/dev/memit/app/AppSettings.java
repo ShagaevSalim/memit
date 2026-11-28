@@ -13,9 +13,14 @@ public final class AppSettings {
     public final int userId;
     public final HttpUrl baseUrl;
     public final boolean configured;
+    public final String token, name, friendName;
+    public final int friendId;
 
     public AppSettings(int userId, String baseUrl, boolean configured) {
-        if (userId != 1 && userId != 2) throw new IllegalArgumentException("Выберите Аню или Максима");
+        this(userId, baseUrl, configured, "", userId==1?"Аня":userId==2?"Максим":"", userId==1?2:userId==2?1:0, "");
+    }
+    public AppSettings(int userId, String baseUrl, boolean configured, String token, String name, int friendId, String friendName) {
+        if (userId < 0) throw new IllegalArgumentException("Неверный аккаунт");
         HttpUrl url = HttpUrl.parse(baseUrl.trim());
         if (url == null || !url.username().isEmpty() || !url.password().isEmpty()
                 || url.query() != null || url.fragment() != null || !url.encodedPath().equals("/")) {
@@ -27,6 +32,7 @@ public final class AppSettings {
         this.userId = userId;
         this.baseUrl = url;
         this.configured = configured;
+        this.token=token; this.name=name; this.friendId=friendId; this.friendName=friendName;
     }
 
     private static SharedPreferences preferences(Context context) {
@@ -40,22 +46,22 @@ public final class AppSettings {
         // Release builds must start with a valid HTTPS value even before the user opens settings.
         if (!BuildConfig.DEBUG) defaultUrl = "https://example.com/";
         try {
-            return new AppSettings(p.getInt("user_id", 1), p.getString("base_url", defaultUrl), p.getBoolean("configured", false));
+            return new AppSettings(p.getInt("user_id", 0), p.getString("base_url", defaultUrl), p.getBoolean("configured", false),p.getString("token",""),p.getString("name",""),p.getInt("friend_id",0),p.getString("friend_name",""));
         } catch (IllegalArgumentException invalidSavedSettings) {
-            return new AppSettings(1, defaultUrl, false);
+            return new AppSettings(0, defaultUrl, false);
         }
     }
 
     public void save(Context context) {
         if (!preferences(context).edit().putInt("user_id", userId)
-                .putString("base_url", baseUrl.toString()).putBoolean("configured", true).commit()) {
+                .putString("base_url", baseUrl.toString()).putBoolean("configured", true).putString("token",token).putString("name",name).putInt("friend_id",friendId).putString("friend_name",friendName).commit()) {
             throw new IllegalStateException("Не удалось сохранить настройки. Попробуйте ещё раз.");
         }
     }
 
-    public int recipientId() { return userId == 1 ? 2 : 1; }
-    public String userName() { return userId == 1 ? "Аня" : "Максим"; }
-    public String recipientName() { return userId == 1 ? "Максим" : "Аня"; }
+    public int recipientId() { return friendId; }
+    public String userName() { return name.isEmpty()?"Вы":name; }
+    public String recipientName() { return friendName.isEmpty()?"друг":friendName; }
 
     public String cacheKey() {
         try {

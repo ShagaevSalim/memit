@@ -3,6 +3,7 @@ package dev.memit.app;
 import android.graphics.BitmapFactory;
 import org.json.JSONException;
 import org.json.JSONObject;
+import org.json.JSONArray;
 import java.io.File;
 import java.io.IOException;
 import java.util.concurrent.TimeUnit;
@@ -40,18 +41,32 @@ public final class ApiClient {
         public Photo(long id, String imageUrl) { this.id = id; this.imageUrl = imageUrl; }
     }
 
-    public Photo upload(File file) throws IOException {
-        RequestBody multipart = new MultipartBody.Builder().setType(MultipartBody.FORM)
+    public Photo upload(File file) throws IOException {return upload(file,null,null,null);}
+    public Photo uploadComposed(File file,OverlayGenerator.Overlay overlay,boolean grayscale) throws IOException {
+        return upload(file,overlay==null?null:overlay.text,grayscale?"BLACK_AND_WHITE":"ORIGINAL",null,true);
+    }
+    public Photo upload(File file,String overlay,String filter,String visualOverlay) throws IOException {
+        return upload(file,overlay,filter,visualOverlay,false);
+    }
+    private Photo upload(File file,String overlay,String filter,String visualOverlay,boolean composed) throws IOException {
+        if (settings.recipientId() < 1) throw new IOException("Выберите близкого друга");
+        MultipartBody.Builder form = new MultipartBody.Builder().setType(MultipartBody.FORM)
                 .addFormDataPart("file", "photo.jpg", RequestBody.create(file, MediaType.get("image/jpeg")))
                 .addFormDataPart("senderId", Integer.toString(settings.userId))
-                .addFormDataPart("recipientId", Integer.toString(settings.recipientId())).build();
-        return metadata(new Request.Builder().url(settings.baseUrl.resolve("api/photos")).post(multipart).build());
+                .addFormDataPart("recipientId", Integer.toString(settings.recipientId()));
+        if(overlay!=null&&!overlay.isBlank())form.addFormDataPart("overlayText",overlay);
+        if(filter!=null)form.addFormDataPart("filter",filter);
+        if(visualOverlay!=null)form.addFormDataPart("visualOverlay",visualOverlay);
+        RequestBody multipart=form.build();
+        Request.Builder request=authorize(new Request.Builder().url(settings.baseUrl.resolve("api/photos"))).post(multipart);
+        if(composed)request.header("X-Memit-Precomposed","1");
+        return metadata(request.build());
     }
 
     public Photo latest() throws IOException {
         HttpUrl url = settings.baseUrl.newBuilder().addPathSegments("api/photos/latest")
                 .addQueryParameter("userId", Integer.toString(settings.userId)).build();
-        return metadata(new Request.Builder().url(url).build());
+        return metadata(authorize(new Request.Builder().url(url)).build());
     }
 
     public void health() throws IOException {
@@ -61,6 +76,26 @@ public final class ApiClient {
                 if (!"UP".equals(new JSONObject(readText(response)).optString("status"))) throw new JSONException("status");
             } catch (JSONException e) { throw new IOException("Сервер вернул неверный ответ /api/health", e); }
         }
+    }
+    private Request.Builder authorize(Request.Builder builder) { return settings.token.isEmpty()?builder:builder.header("Authorization","Bearer "+settings.token); }
+    public JSONObject account(String path, JSONObject body) throws IOException {
+        Request.Builder builder=authorize(new Request.Builder().url(settings.baseUrl.resolve("api/"+path)));
+        if(body!=null)builder.post(RequestBody.create(body.toString(),MediaType.get("application/json")));
+        try(Response response=HTTP.newCall(builder.build()).execute()){
+            requireSuccess(response);
+            try{return new JSONObject(readText(response));}catch(JSONException e){throw new IOException("Неверный ответ сервера",e);}
+        }
+    }
+    public JSONArray list(String path) throws IOException {
+        try(Response response=READ_HTTP.newCall(authorize(new Request.Builder().url(settings.baseUrl.resolve("api/"+path))).build()).execute()){
+            requireSuccess(response);
+            try{return new JSONArray(readText(response));}catch(JSONException e){throw new IOException("Неверный ответ сервера",e);}
+        }
+    }
+    public void logout() throws IOException {
+        Request request=authorize(new Request.Builder().url(settings.baseUrl.resolve("api/auth/logout")))
+                .post(RequestBody.create("{}",MediaType.get("application/json"))).build();
+        try(Response response=HTTP.newCall(request).execute()){requireSuccess(response);}
     }
 
     private Photo metadata(Request request) throws IOException {
@@ -80,7 +115,7 @@ public final class ApiClient {
         HttpUrl url = settings.baseUrl.resolve(photo.imageUrl);
         if (url == null || !url.host().equals(settings.baseUrl.host()) || url.port() != settings.baseUrl.port()
                 || !url.scheme().equals(settings.baseUrl.scheme())) throw new IOException("Неверный адрес фотографии");
-        try (Response response = READ_HTTP.newCall(new Request.Builder().url(url).build()).execute()) {
+        try (Response response = READ_HTTP.newCall(authorize(new Request.Builder().url(url)).build()).execute()) {
             requireSuccess(response);
             ResponseBody body = response.body();
             if (body == null || body.contentLength() > MAX_IMAGE_BYTES) throw new IOException("Фотография слишком большая");
